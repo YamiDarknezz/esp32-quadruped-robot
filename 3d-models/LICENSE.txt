@@ -1,0 +1,79 @@
+LICENSE FOR 3D MODELS
+=====================
+
+The 3D models (STL files) in this directory are derivatives of the original work:
+
+"Spider robot(quad robot, quadruped)-SG90"
+Created by: regishsu
+Published on: Thingiverse
+URL: https://www.thingiverse.com/thing:1009659
+Original License: GNU General Public License (GPL)
+
+These models are distributed under the same license as the original work.
+
+GNU GENERAL PUBLIC LICENSE
+Version 3, 29 June 2007
+
+Copyright (C) 2015 regishsu
+Copyright (C) 2025 Erick Plasencia (for any modifications)
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+ATTRIBUTION
+===========
+
+When using, modifying, or distributing these models, you must:
+
+1. Give appropriate credit to the original author (regishsu)
+2. Provide a link to the original work
+3. Indicate if changes were made
+4. Distribute any derivative works under the same GPL license
+
+Suggested attribution format:
+
+    "Based on 'Spider robot (quad robot, quadruped)-SG90' by regishsu,
+    licensed under GPL. Available at: https://www.thingiverse.com/thing:1009659"
+
+INCLUDED FILES
+==============
+
+All STL files in this directory are covered by this license:
+
+- body_u.stl          (Upper body)
+- body_d.stl          (Lower body)
+- coxa_l.stl          (Left coxa - 4 needed)
+- coxa_r.stl          (Right coxa - 4 needed)
+- femur_1.stl         (Femur - 4 needed)
+- tibia_l.stl         (Left tibia - 4 needed)
+- tibia_r.stl         (Right tibia - 4 needed)
+- s_hold.stl          (Servo holder - 12 needed)
+
+MODIFICATIONS
+=============
+
+This repository includes the original STL files without modifications.
+Any future modifications will be clearly documented and will remain
+under the GPL license.
+
+CONTACT
+=======
+
+For questions about the original design:
+- Thingiverse: https://www.thingiverse.com/regishsu
+
+For questions about this repository:
+- GitHub: https://github.com/YamiDarknezz
+- Email: erick.plasencia54@gmail.com
+
+Last updated: 2025

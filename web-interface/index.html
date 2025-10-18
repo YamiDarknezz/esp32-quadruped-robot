@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Control del Robot Cuadrúpedo</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        padding: 20px;
+      }
+      input,
+      button {
+        margin: 5px;
+        padding: 8px;
+      }
+      #log {
+        margin-top: 10px;
+        white-space: pre;
+        background: #f0f0f0;
+        padding: 10px;
+        border: 1px solid #ccc;
+        height: 150px;
+        overflow-y: auto;
+      }
+      #videoContainer {
+        margin-top: 20px;
+        border: 1px solid #ccc;
+        padding: 10px;
+      }
+      #videoContainer img {
+        width: 320px;
+        height: auto;
+        border: 1px solid black;
+        display: block;
+        margin-top: 10px;
+      }
+      .contenedor {
+        max-width: 800px;
+        margin: auto;
+        padding: 20px;
+      }
+      .tarjeta {
+        background: #fff;
+        border: 1px solid #ddd;
+        border-radius: 12px;
+        padding: 15px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      }
+      h1,
+      h2 {
+        text-align: center;
+      }
+      .grupo {
+        margin: 10px 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+      .grupo label {
+        min-width: 140px;
+      }
+      .grupo input {
+        flex: 1 1 150px;
+      }
+      .botones {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: center;
+      }
+      .botones button {
+        flex: 1 1 120px;
+      }
+      #videoImagen {
+        display: block;
+        margin: 10px auto;
+        width: 100%;
+        max-width: 320px;
+      }
+      .control-dpad {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+      }
+      .control-dpad .fila {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+      }
+      .control-dpad button {
+        min-width: 100px;
+        padding: 10px;
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="contenedor">
+      <h1>🤖 Control del Robot Cuadrúpedo</h1>
+
+      <section id="seccionConexion" class="tarjeta">
+        <h2>🔌 Conexión</h2>
+        <div class="grupo">
+          <label for="ipInput">IP del ESP32 (Spyder):</label>
+          <input type="text" id="ipInput" value="192.168.4.10" />
+          <button onclick="conectar()">Conectar</button>
+          <button onclick="desconectar()">Desconectar</button>
+        </div>
+        <div class="grupo">
+          <label for="camIpInput">IP del ESP32-CAM:</label>
+          <input type="text" id="camIpInput" value="192.168.4.20" />
+          <label for="resInput">Resolución:</label>
+          <input type="text" id="resInput" value="480x320" />
+          <button onclick="iniciarVideo()">Iniciar Vista</button>
+          <button onclick="detenerVideo()">Detener Vista</button>
+          <button onclick="encenderLED()">Encender LED</button>
+          <button onclick="apagarLED()">Apagar LED</button>
+        </div>
+      </section>
+
+      <section id="videoContainer" class="tarjeta">
+        <h2>📷 Vista de la Cámara</h2>
+        <img id="videoImagen" src="" alt="Cámara ESP32-CAM" />
+      </section>
+
+      <section id="seccionMovimientos" class="tarjeta">
+        <h2>🎮 Caminar Infinito (Modo Joystick)</h2>
+        <div class="control-dpad">
+          <div class="fila">
+            <button onclick="enviar('caminar')">⬆️ Adelante</button>
+          </div>
+          <div class="fila">
+            <button onclick="enviar('girar_izquierda')">⬅️ Izquierda</button>
+            <button onclick="enviar('detener')">⏹ Detener</button>
+            <button onclick="enviar('girar_derecha')">➡️ Derecha</button>
+          </div>
+          <div class="fila">
+            <button onclick="enviar('retroceder')">⬇️ Retroceder</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="tarjeta">
+        <h2>✨ Movimientos Especiales</h2>
+        <div class="botones">
+          <button onclick="enviar('stand')">Pararse</button>
+          <button onclick="enviar('sit')">Sentarse</button>
+          <button onclick="enviar('hand_wave:3')">Saludar (3)</button>
+          <button onclick="enviar('hand_shake:3')">Dar Mano (3)</button>
+          <button onclick="enviar('body_dance:3')">Bailar (3)</button>
+        </div>
+      </section>
+
+      <section class="tarjeta">
+        <h2>📏 Caminar por Pasos (Demo)</h2>
+        <div class="botones">
+          <button onclick="enviar('step_forward:5')">Avanzar 5 Pasos</button>
+          <button onclick="enviar('step_back:5')">Retroceder 5 Pasos</button>
+          <button onclick="enviar('turn_left:5')">
+            Girar Izquierda 5 Pasos
+          </button>
+          <button onclick="enviar('turn_right:5')">
+            Girar Derecha 5 Pasos
+          </button>
+        </div>
+      </section>
+
+      <section id="seccionLog" class="tarjeta">
+        <h2>📜 Registro</h2>
+        <div id="log"></div>
+      </section>
+    </div>
+
+    <script>
+      let socket;
+      let intervaloCamara;
+
+      function log(mensaje) {
+        document.getElementById("log").textContent += mensaje + "\n";
+      }
+
+      function conectar() {
+        const ip = document.getElementById("ipInput").value.trim();
+        if (!ip) return alert("Ingresa una IP válida.");
+        const url = `ws://${ip}:81/`;
+        socket = new WebSocket(url);
+
+        socket.onopen = () => log("✅ Conectado a " + url);
+        socket.onmessage = (event) => log("📨 Recibido: " + event.data);
+        socket.onerror = (error) => log("❌ Error: " + error);
+        socket.onclose = () => log("🔌 Conexión cerrada");
+      }
+
+      function desconectar() {
+        if (socket) socket.close();
+      }
+
+      function enviar(comando) {
+        if (socket && socket.readyState === WebSocket.OPEN) {
+          socket.send(comando);
+          log("➡️ Enviado: " + comando);
+        } else {
+          alert("Conéctate primero al ESP32");
+        }
+      }
+
+      function iniciarVideo() {
+        const ip = document.getElementById("camIpInput").value.trim();
+        const res = document.getElementById("resInput").value.trim();
+        if (!ip || !res) return alert("Faltan datos para la cámara.");
+
+        const img = document.getElementById("videoImagen");
+        img.src = `http://${ip}/${res}.mjpeg`;
+      }
+
+      function detenerVideo() {
+        const img = document.getElementById("videoImagen");
+        img.src = ""; // Limpia la imagen, deteniendo el stream
+      }
+
+      function encenderLED() {
+        const ip = document.getElementById("camIpInput").value.trim();
+        fetch(`http://${ip}/led/on`)
+          .then(() => log("💡 LED encendido"))
+          .catch(() => alert("Error al encender LED"));
+      }
+
+      function apagarLED() {
+        const ip = document.getElementById("camIpInput").value.trim();
+        fetch(`http://${ip}/led/off`)
+          .then(() => log("💤 LED apagado"))
+          .catch(() => alert("Error al apagar LED"));
+      }
+    </script>
+  </body>
+</html>

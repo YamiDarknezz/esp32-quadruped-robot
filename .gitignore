@@ -1,0 +1,51 @@
+# Arduino/ESP32
+*.ino.bin
+*.ino.elf
+*.ino.map
+*.ino.partitions.bin
+*.ino.bootloader.bin
+
+# Build directories
+build/
+.build/
+*.build/
+
+# Arduino IDE
+.DS_Store
+*.swp
+*.swo
+*~
+
+# PlatformIO
+.pio/
+.pioenvs/
+.piolibdeps/
+.vscode/
+.clang_complete
+.gcc-flags.json
+
+# Credentials (por seguridad)
+credentials.h
+secrets.h
+
+# Temporary files
+*.tmp
+*.bak
+*.cache
+
+# OS generated files
+Thumbs.db
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+
+# IDE specific
+*.code-workspace
+.idea/
+*.iml
+
+# Logs
+*.log
